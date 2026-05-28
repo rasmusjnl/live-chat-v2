@@ -1,0 +1,15 @@
+{
+	"private": true,
+	"workspaces": [
+		"packages/*",
+		"apps/*"
+	],
+	"scripts": {
+		"dev:web": "npm -w apps/web run dev",
+		"dev:worker": "npm -w apps/worker run dev",
+		"dev": "concurrently \"npm run dev:web\" \"npm run dev:worker\""
+	},
+	"devDependencies": {
+		"concurrently": "^10.0.0"
+	}
+}
