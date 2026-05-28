@@ -20,15 +20,15 @@ NPM workspaces — `apps/*` and `packages/*`.
 
 Run from the **repo root** unless noted.
 
-| Command | What it does |
-|---------|--------------|
-| `npm install` | Install all workspaces |
-| `npm run dev` | Concurrently runs Vite (`:5173`) and Wrangler (`:8787`) |
-| `npm run dev:web` | Vite only |
-| `npm run dev:worker` | Wrangler only |
-| `npm -w @chat/web run build` | `tsc -b && vite build` → `apps/web/dist/` |
-| `npm -w @chat/web run lint` | ESLint the frontend |
-| `npm -w @chat/worker run deploy` | `wrangler deploy` |
+| Command                              | What it does                                                                                  |
+| ------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `npm install`                        | Install all workspaces                                                                        |
+| `npm run dev`                        | Concurrently runs Vite (`:5173`) and Wrangler (`:8787`)                                       |
+| `npm run dev:web`                    | Vite only                                                                                     |
+| `npm run dev:worker`                 | Wrangler only                                                                                 |
+| `npm -w @chat/web run build`         | `tsc -b && vite build` → `apps/web/dist/`                                                     |
+| `npm -w @chat/web run lint`          | ESLint the frontend                                                                           |
+| `npm -w @chat/worker run deploy`     | `wrangler deploy`                                                                             |
 | `npm -w @chat/worker run cf-typegen` | Regenerate `worker-configuration.d.ts` — **run after any binding change in `wrangler.jsonc`** |
 
 In dev, Vite proxies `/api` → `http://localhost:8787` (see [apps/web/vite.config.ts](apps/web/vite.config.ts)), so the frontend can hit the Worker without CORS.
@@ -37,13 +37,13 @@ In dev, Vite proxies `/api` → `http://localhost:8787` (see [apps/web/vite.conf
 
 **Single Worker, single DO**. The Worker entry routes `/api/*` to the DO and falls through to `env.ASSETS.fetch(req)` for everything else, with SPA fallback to `index.html`. One singleton DO instance (addressed by the literal name `"global"`) owns the entire chat room — its colocated SQLite holds both `users` (claimed usernames) and `messages`.
 
-**WebSocket Hibernation, not the in-memory API.** Use `state.acceptWebSocket(server)` and implement `webSocketMessage` / `webSocketClose` on the DO class. Per-socket state goes through `ws.serializeAttachment(...)` so it survives hibernation. Broadcast iterates `state.getWebSockets()`. This is the *only* WS pattern that makes the cost model work — `server.accept()` keeps the DO billed while idle.
+**WebSocket Hibernation, not the in-memory API.** Use `state.acceptWebSocket(server)` and implement `webSocketMessage` / `webSocketClose` on the DO class. Per-socket state goes through `ws.serializeAttachment(...)` so it survives hibernation. Broadcast iterates `state.getWebSockets()`. This is the _only_ WS pattern that makes the cost model work — `server.accept()` keeps the DO billed while idle.
 
 **Wire protocol lives in `@chat/shared`.** Discriminated unions for `ClientMessage` and `ServerMessage` (see plan §Phase 1). Both apps depend on this and must stay in sync — when you change a message variant, both ends update in the same commit.
 
 **Frontend state.** Zustand store owns the WebSocket; the socket wrapper is not a global singleton. WS URL is derived from `window.location` (`wss://` in prod, `ws://` in dev) — never hard-code a host.
 
-**SQLite migrations.** The DO must be declared under `[[migrations]] new_sqlite_classes` in `wrangler.jsonc` — *not* the default KV-backed storage. The starter already does this for `MyDurableObject`; when you rename to `ChatRoom`, the migration's class list must be renamed too, and `wrangler types` regenerated.
+**SQLite migrations.** The DO must be declared under `[[migrations]] new_sqlite_classes` in `wrangler.jsonc` — _not_ the default KV-backed storage. The starter already does this for `MyDurableObject`; when you rename to `ChatRoom`, the migration's class list must be renamed too, and `wrangler types` regenerated.
 
 ## Working with Cloudflare Workers
 
@@ -51,5 +51,11 @@ In dev, Vite proxies `/api` → `http://localhost:8787` (see [apps/web/vite.conf
 
 ## Conventions
 
-- TypeScript everywhere. Indentation is **tabs** (matches existing files).
+- TypeScript everywhere.
 - Don't add a build step to `packages/shared`. Other workspaces import its `.ts` source directly.
+
+### Formatting
+
+- **Indentation:** tabs, tab width 2.
+- **Semicolons:** required.
+- **Quotes:** double quotes (`"`) for strings.
