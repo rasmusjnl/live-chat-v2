@@ -35,9 +35,7 @@ Define the wire protocol first. Everything else depends on it.
 
 ```ts
 // Client → Server
-export type ClientMessage =
-	| { type: "claim"; username: string }
-	| { type: "chat"; content: string };
+export type ClientMessage = { type: "claim"; username: string } | { type: "chat"; content: string };
 
 // Server → Client
 export type ServerMessage =

@@ -1,8 +1,12 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(git config *)",
-      "Bash(git submodule *)"
-    ]
-  }
+	"permissions": {
+		"allow": [
+			"Bash(git config *)",
+			"Bash(git submodule *)",
+			"Bash(npm install *)",
+			"Bash(rm apps/worker/.prettierrc apps/worker/.vscode/settings.json)",
+			"Bash(rmdir apps/worker/.vscode)",
+			"Bash(npm run *)"
+		]
+	}
 }

@@ -7,9 +7,12 @@
 	"scripts": {
 		"dev:web": "npm -w apps/web run dev",
 		"dev:worker": "npm -w apps/worker run dev",
-		"dev": "concurrently \"npm run dev:web\" \"npm run dev:worker\""
+		"dev": "concurrently \"npm run dev:web\" \"npm run dev:worker\"",
+		"format": "prettier --write .",
+		"format:check": "prettier --check ."
 	},
 	"devDependencies": {
-		"concurrently": "^10.0.0"
+		"concurrently": "^10.0.0",
+		"prettier": "3.8.3"
 	}
 }

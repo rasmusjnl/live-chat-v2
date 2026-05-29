@@ -59,3 +59,5 @@ In dev, Vite proxies `/api` → `http://localhost:8787` (see [apps/web/vite.conf
 - **Indentation:** tabs, tab width 2.
 - **Semicolons:** required.
 - **Quotes:** double quotes (`"`) for strings.
+
+Enforced by Prettier (`.prettierrc.json` at repo root). VS Code applies it on save via `.vscode/settings.json` — install the recommended **Prettier - Code formatter** extension (`esbenp.prettier-vscode`) when VS Code prompts. Manual: `npm run format` (write) or `npm run format:check` (verify).
