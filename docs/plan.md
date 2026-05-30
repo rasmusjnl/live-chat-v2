@@ -66,9 +66,10 @@ export interface ChatMessage {
     - `users(username TEXT PRIMARY KEY, created_at INTEGER)`
     - `messages(id TEXT PRIMARY KEY, username TEXT, content TEXT, created_at INTEGER)`
     - index on `messages(created_at)`
-  - `fetch(req)` — handles WS upgrade only; rejects everything else
+  - `fetch(req)` — handle WS upgrade; reject non-upgrade requests with **426 Upgrade Required**
   - Use **WebSocket Hibernation API**: `state.acceptWebSocket(server)` (not `server.accept()`)
-  - Implement `webSocketMessage(ws, msg)` and `webSocketClose(ws, ...)` handlers
+  - Implement `webSocketMessage(ws, msg)`, `webSocketClose(ws, ...)`, and `webSocketError(ws, error)` handlers
+  - `webSocketError`: log the error (prevents silent failures during hibernation)
 - [ ] `apps/worker/src/index.ts` — Worker entry
   - Route `GET /api/ws` → forward to DO named `"global"` (singleton)
   - Route `GET /api/health` → 200 OK (sanity check)
@@ -76,18 +77,19 @@ export interface ChatMessage {
 - [ ] Connection lifecycle:
   - On connect: socket is anonymous; attach state via `ws.serializeAttachment({ username: null })`
   - On `claim`: validate (length 2–20, charset `[a-zA-Z0-9_-]`), check `users`, insert or reject, send `claim_ok` / `claim_err`, then send `history` (last 50 messages, oldest→newest)
-  - On `chat`: require attached username, generate id (`crypto.randomUUID()`), insert into `messages`, **broadcast** to all hibernating sockets via `state.getWebSockets()`
+  - History query: `SELECT ... ORDER BY created_at DESC LIMIT 50`, then reverse in code to get oldest→newest
+  - On `chat`: require attached username, generate id (`crypto.randomUUID()`), insert into `messages`, **broadcast** to all hibernating sockets via `state.getWebSockets()` (sender receives their own message back — frontend dedupes by `id`)
   - On close: nothing to clean up yet (username persists in `users` — see "Discussion points")
-- [ ] `wrangler.toml`:
+- [ ] `wrangler.jsonc` — update existing file (not `.toml`):
+  - Rename `MyDurableObject` → `ChatRoom` in both the binding and the `v1` migration (safe since never deployed)
+  - Change binding name from `MY_DURABLE_OBJECT` to `CHAT_ROOM`
+  - Run `npm -w @chat/worker run cf-typegen` after changes to regenerate `worker-configuration.d.ts`
 
-```toml
-  [[durable_objects.bindings]]
-  name = "CHAT_ROOM"
-  class_name = "ChatRoom"
-
-  [[migrations]]
-  tag = "v1"
-  new_sqlite_classes = ["ChatRoom"]   # SQLite-backed DO, not KV
+```jsonc
+  "durable_objects": {
+    "bindings": [{ "class_name": "ChatRoom", "name": "CHAT_ROOM" }]
+  },
+  "migrations": [{ "new_sqlite_classes": ["ChatRoom"], "tag": "v1" }]
 ```
 
 **Done when:** `wscat -c ws://localhost:8787/api/ws` connects; sending `{"type":"claim","username":"alice"}` returns `claim_ok` + history (last 50 messages); a second wscat session sees alice's chat messages.
