@@ -61,13 +61,10 @@ export class ChatRoom extends DurableObject {
 
 				// Check if the username is already claimed
 				const existingUser = this.ctx.storage.sql.exec(SELECT_USER_BY_USERNAME, data.username).toArray();
-				if (existingUser.length > 0) {
-					send(ws, { type: "claim_err", reason: "taken" });
-					return;
+				if (existingUser.length === 0) {
+					// Claim the username by inserting it into the database
+					this.ctx.storage.sql.exec(INSERT_USER, data.username, Date.now());
 				}
-
-				// Claim the username by inserting it into the database
-				this.ctx.storage.sql.exec(INSERT_USER, data.username, Date.now());
 
 				// Store the claimed username in the WebSocket attachment for future reference
 				ws.serializeAttachment({ username: data.username });

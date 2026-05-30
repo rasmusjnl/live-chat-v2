@@ -76,7 +76,7 @@ export interface ChatMessage {
   - All other routes → fall through to Workers Assets (the built frontend)
 - [ ] Connection lifecycle:
   - On connect: socket is anonymous; attach state via `ws.serializeAttachment({ username: null })`
-  - On `claim`: validate (length 2–20, charset `[a-zA-Z0-9_-]`), check `users`, insert or reject, send `claim_ok` / `claim_err`, then send `history` (last 50 messages, oldest→newest)
+  - On `claim`: validate (length 2–20, charset `[a-zA-Z0-9_-]`), check `users` — if username exists, treat as idempotent re-claim (send `claim_ok`); if new, insert; if invalid, send `claim_err`. Then send `history` (last 50 messages, oldest→newest)
   - History query: `SELECT ... ORDER BY created_at DESC LIMIT 50`, then reverse in code to get oldest→newest
   - On `chat`: require attached username, generate id (`crypto.randomUUID()`), insert into `messages`, **broadcast** to all hibernating sockets via `state.getWebSockets()` (sender receives their own message back — frontend dedupes by `id`)
   - On close: nothing to clean up yet (username persists in `users` — see "Discussion points")
@@ -105,7 +105,7 @@ export interface ChatMessage {
   - State: `connection: 'idle'|'connecting'|'open'|'closed'`, `username: string|null`, `messages: ChatMessage[]`, `claimError: string|null`
   - Actions: `connect()`, `claim(username)`, `sendMessage(content)`
   - On `history`: replace messages; on `chat`: append (dedupe by id)
-- [ ] Persist `username` to `localStorage`; on app boot, if present, auto-claim it
+- [ ] Persist `username` to `localStorage`; on app boot (and on every reconnect), if present, auto-re-claim it. Works because `claim` is idempotent on the server.
 - [ ] WS URL: derive from `window.location` since frontend and backend share an origin
       → `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/api/ws`.
       In dev, Vite proxies `/api` to `:8787` (configure in `vite.config.ts`).
@@ -209,5 +209,5 @@ The interviewers will read this before the call. Make it count.
 - **Why one DO?** Strong consistency for the channel; SQLite is co-located; fan-out is cheap because hibernation keeps connections without compute cost.
 - **Why hibernation?** A DO with 100 idle connections costs nothing; without hibernation, it would stay billed.
 - **Why a single Worker serving both API and assets?** Same-origin WS (no CORS), one deploy, one URL. Splitting frontend onto Pages is trivial if needed.
-- **Username persistence trade-off:** usernames stay claimed forever in `users`. Alternative: free on disconnect, but then refresh races break. With real auth this goes away.
+- **Username persistence trade-off:** usernames stay claimed forever in `users`. `claim` is idempotent — re-claiming an existing name succeeds (no auth, so no security difference). This enables localStorage-based session restore across refreshes and reconnects. With real auth this becomes a proper login.
 - **Where this would break at scale:** one DO = one region = single point of contention. For a global chat with millions of users you'd shard by channel and add a pub/sub layer. Worth naming, not solving.
