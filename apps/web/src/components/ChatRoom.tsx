@@ -22,7 +22,7 @@ const ChatRoom: React.FC = () => {
 
 	return (
 		<div className="flex flex-col flex-1 min-h-0">
-			<main className="flex-1 min-h-0">
+			<main className="flex-1 min-h-0 rounded-b-xl bg-card shadow-sm">
 				<MessageList messages={messages} currentUsername={username} />
 			</main>
 			<form className="flex py-4 gap-2" onSubmit={handleSubmit}>

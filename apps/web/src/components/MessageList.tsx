@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import clsx from "clsx";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import MessageTimestamp from "@/components/MessageTimestamp";
 import Message from "@/components/Message";
@@ -27,7 +28,13 @@ const MessageList: React.FC<Props> = ({ messages, currentUsername }) => {
 				return (
 					<div
 						key={msg.id}
-						className={`group flex items-end gap-2 ${isOwn ? "justify-end" : "justify-start"} ${isFirstInGroup ? "mt-3" : "mt-0.5"} px-4`}
+						className={clsx("group flex items-end gap-2 px-4", {
+							"mt-4": isFirstInGroup,
+							"mt-0.5": !isFirstInGroup,
+							"mb-4": i === messages.length - 1,
+							"justify-end": isOwn,
+							"justify-start": !isOwn,
+						})}
 					>
 						{isOwn && <MessageTimestamp createdAt={msg.createdAt} isLastInGroup={isLastInGroup} />}
 						<Message msg={msg} isOwn={isOwn} isFirstInGroup={isFirstInGroup} />
