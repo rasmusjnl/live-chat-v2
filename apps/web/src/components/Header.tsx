@@ -1,4 +1,5 @@
 import { useChat } from "@/store/chat";
+import { Button } from "@/components/ui/button";
 import type { ConnectionState } from "@/lib/socket";
 
 // Map connection states to corresponding icons
@@ -30,7 +31,7 @@ const connectionText = (connectionState: ConnectionState) => {
 };
 
 const Header: React.FC = () => {
-	const { connection, username } = useChat();
+	const { connection, username, logout } = useChat();
 
 	return (
 		<header className="bg-gray-800 text-white p-4 flex items-center gap-2 shadow-md">
@@ -38,7 +39,14 @@ const Header: React.FC = () => {
 			<span title={connectionText(connection)} className="cursor-default select-none">
 				{connectionIcon(connection)}
 			</span>
-			{username && <h2 className="ml-auto">Chatting as: {username}</h2>}
+			<span>Chatting as: {username}</span>
+			{username && (
+				<div className="ml-auto">
+					<Button variant="ghost" size="sm" onClick={logout}>
+						Log out
+					</Button>
+				</div>
+			)}
 		</header>
 	);
 };

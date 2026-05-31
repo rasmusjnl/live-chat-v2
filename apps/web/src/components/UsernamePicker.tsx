@@ -33,7 +33,7 @@ const UsernamePicker: React.FC = () => {
 						className="w-full"
 						variant="outline"
 						type="submit"
-						disabled={connection !== "open"}
+						disabled={connection !== "open" || username.trim() === ""}
 					>
 						Join
 					</Button>

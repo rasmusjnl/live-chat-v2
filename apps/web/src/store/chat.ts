@@ -14,6 +14,7 @@ interface ChatActions {
 	disconnect: () => void;
 	claim: (username: string) => void;
 	sendMessage: (content: string) => void;
+	logout: () => void;
 }
 
 const STORAGE_KEY = "chat_username";
@@ -97,6 +98,10 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 				return;
 			}
 			socket?.send({ type: "chat", content });
+		},
+		logout() {
+			localStorage.removeItem(STORAGE_KEY);
+			set({ username: null, messages: [], claimError: null });
 		},
 	};
 });
