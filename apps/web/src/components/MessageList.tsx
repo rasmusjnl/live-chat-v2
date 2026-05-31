@@ -10,7 +10,7 @@ interface Props {
 	currentUsername: string | null;
 }
 
-// Treat "within this many px of the bottom" as pinned to the bottom.
+// Treat "within this many px of the bottom" as pinned to the bottom
 const BOTTOM_THRESHOLD = 100;
 
 const MessageList: React.FC<Props> = ({ messages, currentUsername }) => {
