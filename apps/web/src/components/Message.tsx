@@ -30,7 +30,7 @@ function avatarColor(username: string): string {
 
 const Message: React.FC<Props> = ({ msg, isOwn, isFirstInGroup }) => {
 	return (
-		<div className={`max-w-[75%] ${isOwn ? "items-end" : "items-start"}`}>
+		<div className={`max-w-[75%] min-w-0 ${isOwn ? "items-end" : "items-start"}`}>
 			{isFirstInGroup && !isOwn && (
 				<div className="flex items-center gap-2 mb-0.5">
 					<Avatar className="size-5">
@@ -48,7 +48,7 @@ const Message: React.FC<Props> = ({ msg, isOwn, isFirstInGroup }) => {
 						: "bg-secondary text-secondary-foreground"
 				}`}
 			>
-				<p className="text-sm">{msg.content}</p>
+				<p className="text-sm break-words whitespace-pre-wrap">{msg.content}</p>
 			</div>
 		</div>
 	);

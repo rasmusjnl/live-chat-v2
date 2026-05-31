@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useChat } from "@/store/chat";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import MessageList from "@/components/MessageList";
 
 /**
@@ -12,15 +12,26 @@ const ChatRoom: React.FC = () => {
 	const [message, setMessage] = useState("");
 	const isConnected = connection === "open";
 
-	// Submit handler for sending a new chat message.
+	// Send the current message.
 	// Bail out (without clearing the input) if there's nothing to send or the
 	// socket is down — a dropped send would otherwise lose the typed text.
-	const handleSubmit = (e: React.SubmitEvent) => {
-		e.preventDefault();
+	const submit = () => {
 		if (message.trim() === "" || !isConnected) return;
 		sendMessage(message);
 		setMessage("");
-		e.target.reset();
+	};
+
+	const handleSubmit = (e: React.SubmitEvent) => {
+		e.preventDefault();
+		submit();
+	};
+
+	// Enter sends; Shift+Enter inserts a newline.
+	const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+		if (e.key === "Enter" && !e.shiftKey) {
+			e.preventDefault();
+			submit();
+		}
 	};
 
 	return (
@@ -28,10 +39,13 @@ const ChatRoom: React.FC = () => {
 			<main className="flex-1 min-h-0 rounded-b-xl bg-card shadow-sm">
 				<MessageList messages={messages} currentUsername={username} />
 			</main>
-			<form className="flex py-4 gap-2" onSubmit={handleSubmit}>
-				<Input
+			<form className="flex items-end py-4 gap-2" onSubmit={handleSubmit}>
+				<Textarea
+					rows={1}
 					placeholder={isConnected ? "Say something!" : "Connecting…"}
 					disabled={!isConnected}
+					value={message}
+					onKeyDown={handleKeyDown}
 					onChange={(e) => setMessage(e.target.value)}
 				/>
 				<Button type="submit" variant="outline" disabled={message.trim() === "" || !isConnected}>

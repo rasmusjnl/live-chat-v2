@@ -1,7 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 import { CREATE_USERS_TABLE, SELECT_USER_BY_USERNAME, INSERT_USER } from "./sql/users";
 import { CREATE_MESSAGES_TABLE, CREATE_MESSAGES_INDEX, INSERT_MESSAGE, SELECT_LAST_50_MESSAGES } from "./sql/messages";
-import type { ChatMessage, ServerMessage, ClientMessage } from "@chat/shared";
+import { isValidUsername, type ChatMessage, type ServerMessage, type ClientMessage } from "@chat/shared";
 
 // Helper function to send a ServerMessage to a WebSocket client
 const send = (ws: WebSocket, message: ServerMessage) => {
@@ -54,7 +54,7 @@ export class ChatRoom extends DurableObject {
 		switch (data.type) {
 			case "claim":
 				// Validate the username
-				if (!/^[a-zA-Z0-9_-]{2,20}$/.test(data.username)) {
+				if (!isValidUsername(data.username)) {
 					send(ws, { type: "claim_err", reason: "invalid" });
 					return;
 				}

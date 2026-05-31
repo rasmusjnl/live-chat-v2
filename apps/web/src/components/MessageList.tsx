@@ -10,15 +10,41 @@ interface Props {
 	currentUsername: string | null;
 }
 
+// Treat "within this many px of the bottom" as pinned to the bottom.
+const BOTTOM_THRESHOLD = 100;
+
 const MessageList: React.FC<Props> = ({ messages, currentUsername }) => {
+	const viewportRef = useRef<HTMLDivElement>(null);
 	const bottomRef = useRef<HTMLDivElement>(null);
+	// Whether the user is parked at the bottom. Starts true so the initial
+	// history render scrolls down; flipped false once they scroll up.
+	const isPinnedToBottomRef = useRef(true);
+
+	// Track scroll position so we know whether to follow new messages.
+	useEffect(() => {
+		const viewport = viewportRef.current;
+		if (!viewport) return;
+		const onScroll = () => {
+			const distance = viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
+			isPinnedToBottomRef.current = distance < BOTTOM_THRESHOLD;
+		};
+		viewport.addEventListener("scroll", onScroll, { passive: true });
+		return () => viewport.removeEventListener("scroll", onScroll);
+	}, []);
 
 	useEffect(() => {
-		bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-	}, [messages]);
+		const newest = messages[messages.length - 1];
+		// Follow new messages only when the user is at the bottom, or when they
+		// just sent the message themselves (people expect to jump to their own).
+		const isOwnNewest = newest?.username === currentUsername;
+		if (isPinnedToBottomRef.current || isOwnNewest) {
+			bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+		}
+	}, [messages, currentUsername]);
 
 	return (
-		<ScrollArea className="h-full">
+		<ScrollArea className="h-full" viewportRef={viewportRef}>
+			<p className="text-center text-muted-foreground mt-4">No more messages</p>
 			{messages.map((msg, i) => {
 				const isOwn = msg.username === currentUsername;
 				const isFirstInGroup = i === 0 || messages[i - 1].username !== msg.username;

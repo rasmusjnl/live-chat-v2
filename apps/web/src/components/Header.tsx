@@ -34,11 +34,11 @@ const Header: React.FC = () => {
 	const { connection, username, logout } = useChat();
 
 	return (
-		<header className="bg-card text-card-foreground border-b border-border p-4 flex items-center gap-4 shadow-sm">
+		<header className="bg-card text-card-foreground border-b border-border p-4 flex items-center gap-4 shadow-sm z-9999">
 			<h1 className="text-2xl">Live Chat</h1>
 			<span
 				title={connectionText(connection)}
-				className={`size-2.5 rounded-full shrink-0 ${connectionDotClass(connection)}`}
+				className={`size-3.5 rounded-full shrink-0 ${connectionDotClass(connection)}`}
 			/>
 			{username && <span>Chatting as: {username}</span>}
 			{username && (
