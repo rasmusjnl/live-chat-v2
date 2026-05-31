@@ -8,7 +8,7 @@ interface Props {
 const MessageTimestamp: React.FC<Props> = ({ createdAt, isLastInGroup }) => {
 	return (
 		<span
-			className={`text-[10px] text-gray-400 cursor-default whitespace-nowrap shrink-0 ${
+			className={`text-[10px] text-muted-foreground cursor-default whitespace-nowrap shrink-0 ${
 				isLastInGroup ? "opacity-100" : "opacity-0 group-hover:opacity-100"
 			} transition-opacity`}
 			title={exactTime(createdAt)}

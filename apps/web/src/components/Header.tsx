@@ -2,17 +2,17 @@ import { useChat } from "@/store/chat";
 import { Button } from "@/components/ui/button";
 import type { ConnectionState } from "@/lib/socket";
 
-// Map connection states to corresponding icons
-const connectionIcon = (connectionState: ConnectionState) => {
+// Map connection states to a status-dot color
+const connectionDotClass = (connectionState: ConnectionState) => {
 	switch (connectionState) {
 		case "idle":
-			return "⚪";
+			return "bg-gray-400";
 		case "connecting":
-			return "🟡";
+			return "bg-amber-400";
 		case "open":
-			return "🟢";
+			return "bg-green-500";
 		case "closed":
-			return "🔴";
+			return "bg-red-500";
 	}
 };
 
@@ -34,11 +34,12 @@ const Header: React.FC = () => {
 	const { connection, username, logout } = useChat();
 
 	return (
-		<header className="bg-gray-800 text-white p-4 flex items-center gap-2 shadow-md">
+		<header className="bg-card text-card-foreground border-b border-border p-4 flex items-center gap-4 shadow-sm">
 			<h1 className="text-2xl">Live Chat</h1>
-			<span title={connectionText(connection)} className="cursor-default select-none">
-				{connectionIcon(connection)}
-			</span>
+			<span
+				title={connectionText(connection)}
+				className={`size-2.5 rounded-full shrink-0 ${connectionDotClass(connection)}`}
+			/>
 			{username && <span>Chatting as: {username}</span>}
 			{username && (
 				<div className="ml-auto">

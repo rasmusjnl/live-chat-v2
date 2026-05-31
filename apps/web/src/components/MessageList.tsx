@@ -30,7 +30,7 @@ const MessageList: React.FC<Props> = ({ messages, currentUsername }) => {
 						key={msg.id}
 						className={clsx("group flex items-end gap-2 px-4", {
 							"mt-4": isFirstInGroup,
-							"mt-0.5": !isFirstInGroup,
+							"mt-1": !isFirstInGroup,
 							"mb-4": i === messages.length - 1,
 							"justify-end": isOwn,
 							"justify-start": !isOwn,

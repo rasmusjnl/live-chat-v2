@@ -38,12 +38,14 @@ const Message: React.FC<Props> = ({ msg, isOwn, isFirstInGroup }) => {
 							{msg.username[0]?.toUpperCase()}
 						</AvatarFallback>
 					</Avatar>
-					<p className="text-xs font-medium text-gray-600">{msg.username}</p>
+					<p className="text-xs font-medium text-muted-foreground">{msg.username}</p>
 				</div>
 			)}
 			<div
 				className={`rounded-md px-3 py-1.5 shadow-sm ${
-					isOwn ? "bg-indigo-50/60 text-gray-900" : "bg-white text-gray-900"
+					isOwn
+						? "bg-primary text-primary-foreground"
+						: "bg-secondary text-secondary-foreground"
 				}`}
 			>
 				<p className="text-sm">{msg.content}</p>
