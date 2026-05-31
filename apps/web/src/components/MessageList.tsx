@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { relativeTime, exactTime } from "@/lib/time";
 import type { ChatMessage } from "@chat/shared";
 
 // A set of colors for user avatars, assigned based on a hash of the username
@@ -46,11 +47,11 @@ const MessageList: React.FC<Props> = ({ messages }) => {
 							</AvatarFallback>
 						</Avatar>
 						<p className="text-sm font-medium">{msg.username}</p>
-						<p className="ml-auto text-xs text-gray-400">
-							{new Date(msg.createdAt).toLocaleTimeString([], {
-								hour: "2-digit",
-								minute: "2-digit",
-							})}
+						<p
+							className="ml-auto text-xs text-gray-400 cursor-default"
+							title={exactTime(msg.createdAt)}
+						>
+							{relativeTime(msg.createdAt)}
 						</p>
 					</div>
 					<p className="pl-8">{msg.content}</p>
