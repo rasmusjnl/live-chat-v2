@@ -18,7 +18,7 @@ const App: React.FC = () => {
 	return (
 		<div className="h-screen flex flex-col">
 			<Header />
-			<div className="flex max-w-3xl mx-auto w-full flex-col flex-1">
+			<div className="flex max-w-3xl mx-auto w-full flex-col flex-1 min-h-0 px-4">
 				{username ? <ChatRoom /> : <UsernamePicker />}
 			</div>
 		</div>

@@ -1,5 +1,6 @@
+import { useEffect, useRef } from "react";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { ChatMessage } from "@chat/shared";
 
 interface Props {
@@ -7,36 +8,32 @@ interface Props {
 }
 
 const MessageList: React.FC<Props> = ({ messages }) => {
+	const bottomRef = useRef<HTMLDivElement>(null);
+
+	useEffect(() => {
+		bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+	}, [messages]);
+
 	return (
-		<ScrollArea className="flex-1">
-			{messages.map((msg, index) => (
-				<div key={index} className="hover:bg-gray-100 py-2 px-4 rounded-lg">
+		<ScrollArea className="h-full">
+			{messages.map((msg) => (
+				<div key={msg.id} className="hover:bg-gray-100 py-2 px-4 rounded-lg">
 					<div className="flex items-center gap-2">
-						<Avatar>
-							<AvatarImage
-								src="https://github.com/shadcn.png"
-								alt="@shadcn"
-								className="grayscale"
-							/>
+						<Avatar className="size-6">
+							<AvatarFallback className="text-xs">{msg.username[0]?.toUpperCase()}</AvatarFallback>
 						</Avatar>
-						<p key={index} className="text-gray-500">
-							{msg.username}
-						</p>
-						<p className="ml-auto">
+						<p className="text-sm font-medium">{msg.username}</p>
+						<p className="ml-auto text-xs text-gray-400">
 							{new Date(msg.createdAt).toLocaleTimeString([], {
 								hour: "2-digit",
 								minute: "2-digit",
 							})}
 						</p>
 					</div>
-					<div className="flex items-center gap-2">
-						<Avatar>
-							<AvatarFallback />
-						</Avatar>
-						<p>{msg.content}</p>
-					</div>
+					<p className="pl-8">{msg.content}</p>
 				</div>
 			))}
+			<div ref={bottomRef} />
 		</ScrollArea>
 	);
 };

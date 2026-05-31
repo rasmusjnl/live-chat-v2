@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useChat } from "@/store/chat";
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import MessageList from "@/components/MessageList";
 
@@ -21,13 +21,13 @@ const ChatRoom: React.FC = () => {
 	};
 
 	return (
-		<div className="p-4">
-			<main className="flex-1">
+		<div className="flex flex-col flex-1 min-h-0">
+			<main className="flex-1 min-h-0">
 				<MessageList messages={messages} />
 			</main>
-			<form className="flex my-4" onSubmit={handleSubmit}>
+			<form className="flex py-4 gap-2" onSubmit={handleSubmit}>
 				<Input placeholder="Say something!" onChange={(e) => setMessage(e.target.value)} />
-				<Button type="submit" variant="outline" className="ml-2" disabled={message.trim() === ""}>
+				<Button type="submit" variant="outline" disabled={message.trim() === ""}>
 					Send
 				</Button>
 			</form>
