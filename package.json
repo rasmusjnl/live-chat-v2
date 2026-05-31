@@ -9,7 +9,9 @@
 		"dev:worker": "npm -w apps/worker run dev",
 		"dev": "concurrently \"npm run dev:web\" \"npm run dev:worker\"",
 		"format": "prettier --write .",
-		"format:check": "prettier --check ."
+		"format:check": "prettier --check .",
+		"build:web": "npm -w apps/web run build",
+		"deploy": "npm -w apps/web run build && npm -w apps/worker run deploy"
 	},
 	"devDependencies": {
 		"concurrently": "^10.0.0",
