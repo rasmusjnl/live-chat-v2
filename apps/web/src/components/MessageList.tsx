@@ -38,25 +38,39 @@ const MessageList: React.FC<Props> = ({ messages }) => {
 
 	return (
 		<ScrollArea className="h-full">
-			{messages.map((msg) => (
-				<div key={msg.id} className="hover:bg-gray-100 py-2 px-4 rounded-lg">
-					<div className="flex items-center gap-2">
-						<Avatar className="size-6">
-							<AvatarFallback className={`text-xs ${avatarColor(msg.username)}`}>
-								{msg.username[0]?.toUpperCase()}
-							</AvatarFallback>
-						</Avatar>
-						<p className="text-sm font-medium">{msg.username}</p>
-						<p
-							className="ml-auto text-xs text-gray-400 cursor-default"
-							title={exactTime(msg.createdAt)}
-						>
-							{relativeTime(msg.createdAt)}
-						</p>
+			{messages.map((msg, i) => {
+				const isFirstInGroup = i === 0 || messages[i - 1].username !== msg.username;
+
+				return (
+					<div key={msg.id} className={`px-4 rounded-lg ${isFirstInGroup ? "pt-2" : ""} pb-0.5`}>
+						{isFirstInGroup && (
+							<div className="flex items-center gap-2">
+								<Avatar className="size-6">
+									<AvatarFallback className={`text-xs ${avatarColor(msg.username)}`}>
+										{msg.username[0]?.toUpperCase()}
+									</AvatarFallback>
+								</Avatar>
+								<p className="text-sm font-medium">{msg.username}</p>
+								<p
+									className="ml-auto text-xs text-gray-400 cursor-default"
+									title={exactTime(msg.createdAt)}
+								>
+									{relativeTime(msg.createdAt)}
+								</p>
+							</div>
+						)}
+						<div className="group flex items-baseline gap-2">
+							<p className="pl-8">{msg.content}</p>
+							<span
+								className="ml-auto text-xs text-gray-400 opacity-0 group-hover:opacity-100 transition-opacity cursor-default shrink-0"
+								title={exactTime(msg.createdAt)}
+							>
+								{relativeTime(msg.createdAt)}
+							</span>
+						</div>
 					</div>
-					<p className="pl-8">{msg.content}</p>
-				</div>
-			))}
+				);
+			})}
 			<div ref={bottomRef} />
 		</ScrollArea>
 	);
