@@ -18,14 +18,16 @@ const UsernamePicker: React.FC = () => {
 	};
 
 	return (
-		<Card className="w-sm mx-auto">
-			<CardHeader>
-				<CardTitle>Join Live Chat!</CardTitle>
-				<CardDescription>Enter a username to start chatting with others.</CardDescription>
-			</CardHeader>
-			<form onSubmit={handleSubmit}>
+		<div className="flex flex-1 items-center justify-center">
+			<Card className="w-sm shadow-lg ring-0">
+				<CardHeader>
+					<CardTitle>Join Live Chat!</CardTitle>
+					<CardDescription>Enter a username to start chatting with others.</CardDescription>
+				</CardHeader>
 				<CardContent>
-					<Input placeholder="Enter your username" onChange={(e) => setUsername(e.target.value)} />
+					<form id="username-form" onSubmit={handleSubmit}>
+						<Input placeholder="Enter a username" onChange={(e) => setUsername(e.target.value)} />
+					</form>
 					{claimError && <p className="text-red-500">{claimError}</p>}
 				</CardContent>
 				<CardFooter>
@@ -33,13 +35,14 @@ const UsernamePicker: React.FC = () => {
 						className="w-full"
 						variant="outline"
 						type="submit"
+						form="username-form"
 						disabled={connection !== "open" || username.trim() === ""}
 					>
 						Join
 					</Button>
 				</CardFooter>
-			</form>
-		</Card>
+			</Card>
+		</div>
 	);
 };
 

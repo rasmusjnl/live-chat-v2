@@ -39,7 +39,7 @@ const Header: React.FC = () => {
 			<span title={connectionText(connection)} className="cursor-default select-none">
 				{connectionIcon(connection)}
 			</span>
-			<span>Chatting as: {username}</span>
+			{username && <span>Chatting as: {username}</span>}
 			{username && (
 				<div className="ml-auto">
 					<Button variant="ghost" size="sm" onClick={logout}>
