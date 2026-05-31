@@ -1,7 +1,10 @@
 import { useEffect } from "react";
-import { useChat } from "./store/chat";
+import { useChat } from "@/store/chat";
+import UsernamePicker from "@/components/UsernamePicker";
+import ChatRoom from "@/components/ChatRoom";
+import Header from "@/components/Header";
 
-function App() {
+const App: React.FC = () => {
 	const { username } = useChat();
 
 	useEffect(() => {
@@ -13,11 +16,13 @@ function App() {
 	}, []);
 
 	return (
-		<>
-			<h1>Live Chat</h1>
-			{username ? <p>Logged in as: {username}</p> : <p>Not logged in</p>}
-		</>
+		<div className="h-screen flex flex-col">
+			<Header />
+			<div className="flex max-w-3xl mx-auto w-full flex-col flex-1">
+				{username ? <ChatRoom /> : <UsernamePicker />}
+			</div>
+		</div>
 	);
-}
+};
 
 export default App;

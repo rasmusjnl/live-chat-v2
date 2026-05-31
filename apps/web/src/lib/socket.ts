@@ -1,6 +1,6 @@
 import type { ClientMessage, ServerMessage } from "@chat/shared";
 
-export type ConnectionState = "connecting" | "open" | "closed";
+export type ConnectionState = "idle" | "connecting" | "open" | "closed";
 
 interface SocketOptions {
 	onMessage: (msg: ServerMessage) => void;

@@ -3,7 +3,7 @@ import { type ConnectionState, createSocket } from "../lib/socket";
 import type { ChatMessage, ServerMessage } from "@chat/shared";
 
 interface ChatState {
-	connection: ConnectionState | "idle";
+	connection: ConnectionState;
 	username: string | null;
 	messages: ChatMessage[];
 	claimError: string | null;
@@ -28,10 +28,15 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 				set({ username: msg.username, claimError: null });
 				localStorage.setItem(STORAGE_KEY, msg.username);
 				break;
-			case "claim_err":
-				set({ username: null, claimError: msg.reason });
+			case "claim_err": {
+				const reason =
+					msg.reason === "invalid"
+						? "Username must be 2-20 characters and can only contain letters, numbers, underscores, or hyphens."
+						: "Username is already taken.";
+				set({ username: null, claimError: reason });
 				localStorage.removeItem(STORAGE_KEY);
 				break;
+			}
 			case "history":
 				set({ messages: msg.messages });
 				break;
@@ -69,7 +74,7 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 		claimError: null,
 		connect: () => {
 			if (socket) {
-				// No-op -> Already connected
+				// Already connected
 				return;
 			}
 			socket = createSocket({
