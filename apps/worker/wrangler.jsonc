@@ -55,11 +55,9 @@
 	 * Note: Use secrets to store sensitive data.
 	 * https://developers.cloudflare.com/workers/configuration/secrets/
 	 */
-	"vars": {
-		// Placeholder so wrangler types generates ADMIN_SECRET in the Env interface.
-		// Override locally via .dev.vars and in production via `wrangler secret put ADMIN_SECRET`.
-		"ADMIN_SECRET": "dev_secret_change_me",
-	},
+	// ADMIN_SECRET is intentionally not listed here — it is set via `wrangler secret put ADMIN_SECRET`
+	// so it is never deployed as a plaintext var. Locally it is provided by .dev.vars.
+	// "vars": {}
 	/**
 	 * Service Bindings (communicate between multiple Workers)
 	 * https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings
