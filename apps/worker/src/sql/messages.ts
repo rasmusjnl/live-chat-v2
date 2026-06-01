@@ -18,3 +18,7 @@ export const INSERT_MESSAGE = `
 export const SELECT_LAST_50_MESSAGES = `
 	SELECT id, username, content, created_at FROM messages ORDER BY created_at DESC LIMIT 50;
 `;
+
+export const DELETE_ALL_MESSAGES = `
+	DELETE FROM messages;
+`;

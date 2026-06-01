@@ -1,7 +1,23 @@
 import { DurableObject } from "cloudflare:workers";
-import { CREATE_USERS_TABLE, SELECT_USER_BY_USERNAME, INSERT_USER } from "./sql/users";
-import { CREATE_MESSAGES_TABLE, CREATE_MESSAGES_INDEX, INSERT_MESSAGE, SELECT_LAST_50_MESSAGES } from "./sql/messages";
-import { isValidUsername, type ChatMessage, type ServerMessage, type ClientMessage } from "@chat/shared";
+import {
+	CREATE_USERS_TABLE,
+	SELECT_USER_BY_USERNAME,
+	INSERT_USER,
+	DELETE_ALL_USERS,
+} from "./sql/users";
+import {
+	CREATE_MESSAGES_TABLE,
+	CREATE_MESSAGES_INDEX,
+	INSERT_MESSAGE,
+	SELECT_LAST_50_MESSAGES,
+	DELETE_ALL_MESSAGES,
+} from "./sql/messages";
+import {
+	isValidUsername,
+	type ChatMessage,
+	type ServerMessage,
+	type ClientMessage,
+} from "@chat/shared";
 
 // Helper function to send a ServerMessage to a WebSocket client
 const send = (ws: WebSocket, message: ServerMessage) => {
@@ -27,6 +43,23 @@ export class ChatRoom extends DurableObject {
 
 	// Handle incoming HTTP requests to establish WebSocket connections
 	fetch(request: Request): Response | Promise<Response> {
+		const url = new URL(request.url);
+
+		// Internal admin reset — called only by the Worker after verifying the secret
+		if (request.method === "POST" && url.pathname === "/admin/reset") {
+			// Notify and close all active WebSocket connections
+			for (const ws of this.ctx.getWebSockets()) {
+				send(ws, { type: "system", text: "The chat room is being reset by an administrator." });
+				ws.close(1001, "Server reset");
+			}
+
+			// Clear all data
+			this.ctx.storage.sql.exec(DELETE_ALL_MESSAGES);
+			this.ctx.storage.sql.exec(DELETE_ALL_USERS);
+
+			return new Response("OK", { status: 200 });
+		}
+
 		// If the request is not a WebSocket upgrade, return an error response
 		if (request.headers.get("Upgrade") !== "websocket") {
 			return new Response("Expected a WebSocket upgrade", { status: 426 });
@@ -60,7 +93,9 @@ export class ChatRoom extends DurableObject {
 				}
 
 				// Check if the username is already claimed
-				const existingUser = this.ctx.storage.sql.exec(SELECT_USER_BY_USERNAME, data.username).toArray();
+				const existingUser = this.ctx.storage.sql
+					.exec(SELECT_USER_BY_USERNAME, data.username)
+					.toArray();
 				if (existingUser.length === 0) {
 					// Claim the username by inserting it into the database
 					this.ctx.storage.sql.exec(INSERT_USER, data.username, Date.now());
@@ -78,7 +113,12 @@ export class ChatRoom extends DurableObject {
 					.toArray()
 					.map((row) => {
 						// Map the database row to a ChatMessage object
-						const { id, username, content, created_at } = row as { id: string; username: string; content: string; created_at: number };
+						const { id, username, content, created_at } = row as {
+							id: string;
+							username: string;
+							content: string;
+							created_at: number;
+						};
 						return { id, username, content, createdAt: created_at } as ChatMessage;
 					})
 					.reverse(); // Reverse to send messages in chronological order
@@ -103,7 +143,13 @@ export class ChatRoom extends DurableObject {
 				};
 
 				// Store the chat message in the database
-				this.ctx.storage.sql.exec(INSERT_MESSAGE, chatMessage.id, chatMessage.username, chatMessage.content, chatMessage.createdAt);
+				this.ctx.storage.sql.exec(
+					INSERT_MESSAGE,
+					chatMessage.id,
+					chatMessage.username,
+					chatMessage.content,
+					chatMessage.createdAt,
+				);
 
 				// Broadcast the chat message to all connected clients
 				this.ctx.getWebSockets().forEach((socket) => {
@@ -115,7 +161,12 @@ export class ChatRoom extends DurableObject {
 	}
 
 	// Handle WebSocket close events
-	webSocketClose(ws: WebSocket, code: number, reason: string, wasClean: boolean): void | Promise<void> {
+	webSocketClose(
+		ws: WebSocket,
+		code: number,
+		reason: string,
+		wasClean: boolean,
+	): void | Promise<void> {
 		// No-op -> username remains claimed
 	}
 
