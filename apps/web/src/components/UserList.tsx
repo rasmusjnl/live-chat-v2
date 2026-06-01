@@ -1,5 +1,6 @@
 import { useChat } from "@/store/chat";
 import { cn } from "@/lib/utils";
+import ConnectionDot from "@/components/ConnectionDot";
 
 /**
  * Component to display the list of online users. The current user is highlighted and shown at the top of the list.
@@ -14,9 +15,10 @@ const UserList: React.FC = () => {
 
 	return (
 		<>
-			<p className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0">
-				Online ({activeUsers.length})
-			</p>
+			<div className="flex items-center gap-2 px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0">
+				<ConnectionDot connection={useChat().connection} size="small" />
+				<p>Online ({activeUsers.length})</p>
+			</div>
 			<ul className="overflow-y-auto flex-1">
 				{sortedUsers.map((user) => (
 					<li
