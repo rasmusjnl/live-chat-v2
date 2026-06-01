@@ -3,6 +3,7 @@ import { useChat } from "@/store/chat";
 import UsernamePicker from "@/components/UsernamePicker";
 import ChatRoom from "@/components/ChatRoom";
 import Header from "@/components/Header";
+import UserList from "@/components/UserList";
 
 const App: React.FC = () => {
 	const { username } = useChat();
@@ -18,8 +19,15 @@ const App: React.FC = () => {
 	return (
 		<div className="h-screen flex flex-col">
 			<Header />
-			<div className="flex max-w-3xl mx-auto w-full flex-col flex-1 min-h-0 px-4">
-				{username ? <ChatRoom /> : <UsernamePicker />}
+			<div className="flex max-w-4xl mx-auto w-full flex-1 min-h-0 px-4 gap-4">
+				{username ? (
+					<>
+						<ChatRoom />
+						<UserList className="hidden md:flex w-44 shrink-0 py-2" />
+					</>
+				) : (
+					<UsernamePicker />
+				)}
 			</div>
 		</div>
 	);

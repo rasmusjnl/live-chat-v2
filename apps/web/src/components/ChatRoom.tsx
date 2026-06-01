@@ -48,7 +48,12 @@ const ChatRoom: React.FC = () => {
 					onKeyDown={handleKeyDown}
 					onChange={(e) => setMessage(e.target.value)}
 				/>
-				<Button type="submit" variant="outline" disabled={message.trim() === "" || !isConnected}>
+				<Button
+					className="h-[100%]"
+					type="submit"
+					variant="outline"
+					disabled={message.trim() === "" || !isConnected}
+				>
 					Send
 				</Button>
 			</form>

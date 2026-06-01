@@ -125,6 +125,14 @@ export class ChatRoom extends DurableObject {
 
 				// Send the recent messages to the client
 				send(ws, { type: "history", messages: recentMessages });
+
+				// Broadcast updated presence list to all clients (including the new one)
+				this.broadcastPresence();
+				break;
+			case "leave":
+				// Clear the username from the socket attachment and broadcast updated presence
+				ws.serializeAttachment({ username: null });
+				this.broadcastPresence();
 				break;
 			case "chat":
 				const attachment = ws.deserializeAttachment() as { username: string | null };
@@ -160,6 +168,19 @@ export class ChatRoom extends DurableObject {
 		}
 	}
 
+	// Broadcast the current list of online usernames to all connected clients.
+	// Pass the closing socket to exclude it from both the list and recipients.
+	private broadcastPresence(excludeWs?: WebSocket): void {
+		const activeSockets = this.ctx.getWebSockets().filter((ws) => ws !== excludeWs);
+		const users = activeSockets
+			.map((ws) => (ws.deserializeAttachment() as { username: string | null }).username)
+			.filter((u): u is string => u !== null);
+		const msg: ServerMessage = { type: "presence", users };
+		for (const ws of activeSockets) {
+			send(ws, msg);
+		}
+	}
+
 	// Handle WebSocket close events
 	webSocketClose(
 		ws: WebSocket,
@@ -167,7 +188,8 @@ export class ChatRoom extends DurableObject {
 		reason: string,
 		wasClean: boolean,
 	): void | Promise<void> {
-		// No-op -> username remains claimed
+		// Broadcast updated presence, excluding the socket that just closed
+		this.broadcastPresence(ws);
 	}
 
 	// Handle WebSocket errors
