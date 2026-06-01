@@ -32,6 +32,36 @@ npm run deploy
 
 (Equivalent to `npm -w apps/web run build && npm -w apps/worker run deploy`.) The built `apps/web/dist/` is served by the Worker as static assets with SPA fallback.
 
+## Resetting the database
+
+The `POST /api/admin/reset` endpoint clears all messages and users, and disconnects every active client. It requires a `Bearer` token matching the `ADMIN_SECRET` environment variable.
+
+### Locally
+
+The secret is read from `apps/worker/.dev.vars`. With the dev server running (`npm run dev`):
+
+```sh
+curl -X POST http://localhost:8787/api/admin/reset \
+  -H "Authorization: Bearer <your ADMIN_SECRET from .dev.vars>"
+```
+
+### Production
+
+First, set the secret in Cloudflare (one-time, or whenever you rotate it):
+
+```sh
+wrangler secret put ADMIN_SECRET
+```
+
+Wrangler will prompt for the value — it is stored encrypted and never written to any file. Then call the live endpoint:
+
+```sh
+curl -X POST https://live-chat.lempinen-rasmus.workers.dev/api/admin/reset \
+  -H "Authorization: Bearer <your ADMIN_SECRET>"
+```
+
+A `200 OK` response means the data was cleared. Connected clients will receive a system message and be disconnected.
+
 ## Repo layout
 
 npm workspaces — `apps/*` and `packages/*`:
