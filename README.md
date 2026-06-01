@@ -36,28 +36,22 @@ npm run deploy
 
 The `POST /api/admin/reset` endpoint clears all messages and users, and disconnects every active client. It requires a `Bearer` token matching the `ADMIN_SECRET` environment variable.
 
+Two PowerShell scripts at the repo root handle this for you.
+
 ### Locally
 
-The secret is read from `apps/worker/.dev.vars`. With the dev server running (`npm run dev`):
+Reads `ADMIN_SECRET` automatically from `apps/worker/.dev.vars`. Requires the dev server to be running (`npm run dev`):
 
-```sh
-curl -X POST http://localhost:8787/api/admin/reset \
-  -H "Authorization: Bearer <your ADMIN_SECRET from .dev.vars>"
+```powershell
+.\reset-local-db.ps1
 ```
 
 ### Production
 
-First, set the secret in Cloudflare (one-time, or whenever you rotate it):
+Prompts securely for `ADMIN_SECRET` (set once via `wrangler secret put ADMIN_SECRET`):
 
-```sh
-wrangler secret put ADMIN_SECRET
-```
-
-Wrangler will prompt for the value — it is stored encrypted and never written to any file. Then call the live endpoint:
-
-```sh
-curl -X POST https://live-chat.lempinen-rasmus.workers.dev/api/admin/reset \
-  -H "Authorization: Bearer <your ADMIN_SECRET>"
+```powershell
+.\reset-deployed-db.ps1
 ```
 
 A `200 OK` response means the data was cleared. Connected clients will receive a system message and be disconnected.
