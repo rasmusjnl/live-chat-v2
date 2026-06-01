@@ -7,6 +7,7 @@ interface ChatState {
 	username: string | null;
 	messages: ChatMessage[];
 	claimError: string | null;
+	activeUsers: string[];
 }
 
 interface ChatActions {
@@ -50,6 +51,9 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 					return { messages: [...state.messages, msg.message] };
 				});
 				break;
+			case "presence":
+				set({ activeUsers: msg.users });
+				break;
 			case "system":
 				// Handle system messages later if needed
 				break;
@@ -73,6 +77,7 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 		username: null,
 		messages: [],
 		claimError: null,
+		activeUsers: [],
 		connect: () => {
 			if (socket) {
 				// Already connected
@@ -101,7 +106,8 @@ export const useChat = create<ChatState & ChatActions>((set, get) => {
 		},
 		logout() {
 			localStorage.removeItem(STORAGE_KEY);
-			set({ username: null, messages: [], claimError: null });
+			socket?.send({ type: "leave" });
+			set({ username: null, messages: [], claimError: null, activeUsers: [] });
 		},
 	};
 });

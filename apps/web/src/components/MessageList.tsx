@@ -46,7 +46,9 @@ const MessageList: React.FC<Props> = ({ messages, currentUsername }) => {
 		<ScrollArea className="h-full" viewportRef={viewportRef}>
 			<div className="flex flex-col min-h-full">
 				<div className="flex-1" />
-				<p className="text-center text-muted-foreground mt-4">No older messages available</p>
+				<p className="text-center text-muted-foreground my-4">
+					{messages.length === 0 ? "No messages yet" : "No older messages"}
+				</p>
 				{messages.map((msg, i) => {
 					const isOwn = msg.username === currentUsername;
 					const isFirstInGroup = i === 0 || messages[i - 1].username !== msg.username;

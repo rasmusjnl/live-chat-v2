@@ -40,13 +40,10 @@ const Header: React.FC = () => {
 				title={connectionText(connection)}
 				className={`size-3.5 rounded-full shrink-0 ${connectionDotClass(connection)}`}
 			/>
-			{username && <span>Chatting as: {username}</span>}
 			{username && (
-				<div className="ml-auto">
-					<Button variant="ghost" size="sm" onClick={logout}>
-						Log out
-					</Button>
-				</div>
+				<Button variant="ghost" size="sm" className="ml-auto" onClick={logout}>
+					Log out
+				</Button>
 			)}
 		</header>
 	);

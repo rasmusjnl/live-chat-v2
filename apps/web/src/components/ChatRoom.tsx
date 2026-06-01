@@ -42,13 +42,18 @@ const ChatRoom: React.FC = () => {
 			<form className="flex items-end py-4 gap-2" onSubmit={handleSubmit}>
 				<Textarea
 					rows={1}
-					placeholder={isConnected ? "Say something!" : "Connecting…"}
+					placeholder={isConnected ? `Chatting as: ${username}` : "Connecting…"}
 					disabled={!isConnected}
 					value={message}
 					onKeyDown={handleKeyDown}
 					onChange={(e) => setMessage(e.target.value)}
 				/>
-				<Button type="submit" variant="outline" disabled={message.trim() === "" || !isConnected}>
+				<Button
+					className="h-[100%]"
+					type="submit"
+					variant="outline"
+					disabled={message.trim() === "" || !isConnected}
+				>
 					Send
 				</Button>
 			</form>
