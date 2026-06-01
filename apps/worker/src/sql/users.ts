@@ -12,3 +12,7 @@ export const SELECT_USER_BY_USERNAME = `
 export const INSERT_USER = `
 	INSERT INTO users (username, created_at) VALUES (?, ?);
 `;
+
+export const DELETE_ALL_USERS = `
+	DELETE FROM users;
+`;
