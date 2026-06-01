@@ -42,7 +42,7 @@ const ChatRoom: React.FC = () => {
 			<form className="flex items-end py-4 gap-2" onSubmit={handleSubmit}>
 				<Textarea
 					rows={1}
-					placeholder={isConnected ? "Say something!" : "Connecting…"}
+					placeholder={isConnected ? `Chatting as: ${username}` : "Connecting…"}
 					disabled={!isConnected}
 					value={message}
 					onKeyDown={handleKeyDown}

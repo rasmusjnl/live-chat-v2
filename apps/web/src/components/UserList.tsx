@@ -1,11 +1,10 @@
 import { useChat } from "@/store/chat";
 import { cn } from "@/lib/utils";
 
-interface UserListProps {
-	className?: string;
-}
-
-const UserList: React.FC<UserListProps> = ({ className }) => {
+/**
+ * Component to display the list of online users. The current user is highlighted and shown at the top of the list.
+ */
+const UserList: React.FC = () => {
 	const { activeUsers, username } = useChat();
 	const sortedUsers = [...activeUsers].sort((a, b) => {
 		if (a === username) return -1;
@@ -14,7 +13,7 @@ const UserList: React.FC<UserListProps> = ({ className }) => {
 	});
 
 	return (
-		<div className={cn("flex flex-col min-h-0", className)}>
+		<>
 			<p className="px-3 py-2 text-xs font-medium text-muted-foreground uppercase tracking-wide shrink-0">
 				Online ({activeUsers.length})
 			</p>
@@ -31,7 +30,7 @@ const UserList: React.FC<UserListProps> = ({ className }) => {
 					</li>
 				))}
 			</ul>
-		</div>
+		</>
 	);
 };
 

@@ -3,7 +3,7 @@ import { useChat } from "@/store/chat";
 import UsernamePicker from "@/components/UsernamePicker";
 import ChatRoom from "@/components/ChatRoom";
 import Header from "@/components/Header";
-import UserList from "@/components/UserList";
+import OnlineUsers from "@/components/OnlineUsers";
 
 const App: React.FC = () => {
 	const { username } = useChat();
@@ -23,7 +23,7 @@ const App: React.FC = () => {
 				{username ? (
 					<>
 						<ChatRoom />
-						<UserList className="hidden md:flex w-44 shrink-0 py-2" />
+						<OnlineUsers />
 					</>
 				) : (
 					<UsernamePicker />
