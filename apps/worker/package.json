@@ -9,10 +9,12 @@
 		"cf-typegen": "wrangler types"
 	},
 	"dependencies": {
-		"@chat/shared": "*"
+		"@chat/shared": "*",
+		"better-auth": "^1.6.23"
 	},
 	"devDependencies": {
 		"@types/node": "^25.9.1",
+		"better-sqlite3": "^12.11.1",
 		"typescript": "^5.5.2",
 		"wrangler": "^4.95.0"
 	}
